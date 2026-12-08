@@ -99,9 +99,9 @@ def whoosh(length=0.5, lo=300, hi=4500):
     return out * env[:, None] * pan
 
 sfx = np.zeros((N, 2), np.float32)
-for tc in WHIPS: place(sfx, whoosh(0.42), tc - 0.26, 0.22)
-for tc in PUNCHES: place(sfx, whoosh(0.30, 600, 7000), tc - 0.2, 0.14)
-place(sfx, whoosh(0.7, 200, 3000), 0.75, 0.16)  # mask reveal
+for tc in WHIPS: place(sfx, whoosh(0.42), tc - 0.26, 0.07)
+for tc in PUNCHES: place(sfx, whoosh(0.30, 600, 7000), tc - 0.2, 0.045)
+place(sfx, whoosh(0.7, 200, 3000), 0.75, 0.05)  # mask reveal
 
 mix = score * 0.95 + speech * 1.0 + amb * 0.8 + sfx
 mix = np.tanh(mix * 1.1) / 1.1

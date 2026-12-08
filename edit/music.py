@@ -283,17 +283,32 @@ for b, m, d in theme:
 # stop-time before legacy: cut everything 1 beat before 50 -> handled with gate below
 place(fx, reverse_swell(BEAT * 1.6), 50.0 - BEAT * 1.6, 0.7)
 
-# LEGACY 50-60: huge hit, sustained final chords Bb -> C -> D major, choir, brass melody, fade
+# LEGACY 50-60: drop, anthem chords Bb -> C -> D major, drums carry through to a final hit at 57.5 that rings to 60
 place(hits, impact(6.0), 50.0, 1.0)
-for (st, ln, ch, root) in [(50.0, 3.0, [58, 62, 65, 70], 34), (52.5, 2.6, [60, 64, 67, 72], 36), (55.0, 6.0, [62, 66, 69, 74], 38)]:
-    place(strings, string_pad(ch, ln + 0.8, att=0.25, rel=2.5 if st == 55.0 else 0.8, cutoff=3500), st, 0.6)
-    place(strings, choir(ch, ln + 0.8, att=0.4, rel=2.5 if st == 55.0 else 0.8), st, 0.6)
-    place(low, braam(root, ln + 0.5, 0.9), st, 0.4)
-for b, m, d in [(0, 74, 2), (2, 77, 1), (3, 76, 1), (4, 74, 4), (8, 78, 6)]:
+for (st, ln, ch, root) in [(50.0, 2.5, [58, 62, 65, 70], 34), (52.5, 2.5, [60, 64, 67, 72], 36), (55.0, 2.5, [62, 65, 69, 74], 38), (57.5, 2.6, [62, 66, 69, 74], 38)]:
+    last = st == 57.5
+    place(strings, string_pad(ch + [ch[0] + 12], ln + 0.6, att=0.12 if last else 0.25, rel=0.5, cutoff=4200), st, 0.65)
+    place(strings, choir(ch, ln + 0.6, att=0.15 if last else 0.4, rel=0.5), st, 0.65)
+    place(low, braam(root, ln + 0.4, 1.1 if last else 0.9), st, 0.45)
+for b, m, d in [(0, 74, 2), (2, 77, 1), (3, 76, 1), (4, 74, 4), (8, 76, 2), (10, 77, 2), (12, 78, 4)]:
     place(strings, brass(m - 12, d * BEAT + 0.3), 50.0 + b * BEAT, 0.5)
-place(drums, taiko(1.6, 0.9), 52.5, 0.7)
-place(hits, sub_boom(5.0, 50, 24), 55.0, 0.9)
-place(drums, taiko(2.0, 0.8), 55.0, 0.8)
+    place(strings, brass(m, d * BEAT + 0.3), 50.0 + b * BEAT, 0.2)
+for bar in range(20, 23):          # 50 - 57.5: drums keep driving, growing
+    t0 = bar * BAR; k = (bar - 20) / 2
+    root = [34, 36, 38][bar - 20]
+    for s16 in [0, 6, 8, 14] if bar == 20 else [0, 3, 6, 8, 10, 12, 14]:
+        place(drums, taiko(1.1, 1.0), t0 + s16 * S16, 0.55 + 0.3 * k)
+    place(drums, snare_hit(), t0 + BEAT, 0.35 + 0.25 * k)
+    place(drums, snare_hit(), t0 + 3 * BEAT, 0.35 + 0.25 * k)
+    for i in range(16):
+        place(strings, staccato(root + 24 + [0, 12, 7, 12][i % 4] - 12, cutoff=4000), t0 + i * S16, 0.22 + 0.12 * k, pan=(-0.4 if i % 2 else 0.4))
+        place(drums, tick(), t0 + i * S16, 0.15, pan=0.5 * (-1) ** i)
+    if bar > 20: place(hits, sub_boom(2.0), t0, 0.6)
+for i in range(8):                  # fill into the final hit
+    place(drums, small_tom(1 + i * 0.05), 57.5 - BEAT * 2 + i * S16, 0.35 + i * 0.07, pan=0.4 * (-1) ** i)
+place(fx, reverse_swell(BEAT * 2), 57.5 - BEAT * 2, 0.45)
+place(hits, impact(3.0), 57.5, 1.0)
+place(drums, taiko(2.0, 0.8), 57.5, 0.9)
 
 # ---------------- mix ----------------
 gate = np.ones(N)
@@ -312,8 +327,8 @@ mix = drums * 0.9 + strings * 0.8 + low * 0.7 + hits * 1.0 + fx * 0.8
 mix = hp(mix, 25)
 mix = np.tanh(mix / (np.abs(mix).max() + 1e-9) * 1.8) / np.tanh(1.8)
 # final fade
-fo0, fo1 = int(58.5 * SR), int(60.0 * SR)
-mix[fo0:fo1] *= np.linspace(1, 0, fo1 - fo0)[:, None] ** 2
+fo0, fo1 = int(59.55 * SR), int(60.0 * SR)
+mix[fo0:fo1] *= np.linspace(1, 0, fo1 - fo0)[:, None]
 mix[fo1:] = 0
 mix = mix[:int(60 * SR)]
 mix = norm(mix, 0.89)

@@ -83,7 +83,6 @@ TITLES = [
 ]
 LOWER = [
     # small info text, factual (from the event's LED screen)
-    ('8 DISEMBER 2026   |   WORLD TRADE CENTRE KUALA LUMPUR', 'Oswald-Medium', 30, 5, 5.25, 7.35, 300),
     ("YB DATO' SERI DIRAJA DR. ZAMBRY ABD KADIR", 'Oswald-Medium', 30, 3, 17.55, 20.40, 300),
     ('MENTERI PENDIDIKAN TINGGI', 'Oswald-Light', 26, 6, 17.65, 20.40, 345),
 ]
