@@ -10,6 +10,8 @@ FPS = 30; W, H = 1080, 1920
 DJI_W, DJI_H = 1404, 2496
 FONTS = {k: f'{BASE}/fonts/{k}.ttf' for k in ['Anton', 'Oswald-Medium', 'Oswald-Light', 'Oswald-Bold', 'Inter-SemiBold', 'Inter-Regular', 'Inter-ExtraBold', 'Montserrat-Black', 'BebasNeue']}
 cv2.setNumThreads(1)
+import os
+NOTEXT = os.environ.get('NOTEXT') == '1'
 
 def ease(x):  # smoothstep
     x = min(max(x, 0.0), 1.0); return x * x * (3 - 2 * x)
@@ -295,7 +297,8 @@ def main(f0, f1, outp):
         if t < 0.35:  # fade up from black
             frame = (frame.astype(np.float32) * ease(t / 0.35)).astype(np.uint8)
         frame = np.ascontiguousarray(frame)
-        draw_titles(frame, t); draw_subs(frame, t); draw_endcard(frame, t)
+        if not NOTEXT:
+            draw_titles(frame, t); draw_subs(frame, t); draw_endcard(frame, t)
         if t > 59.2:
             frame = (frame.astype(np.float32) * (1 - ease((t - 59.2) / 0.8))).astype(np.uint8)
         enc.stdin.write(frame.tobytes())

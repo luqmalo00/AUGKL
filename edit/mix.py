@@ -112,3 +112,14 @@ def db(x): return 20*np.log10(np.sqrt((x**2).mean())+1e-9)
 for a,b in [(0.3,5),(15.6,20.8),(21.8,30.9),(33.4,34.2)]:
     i,j=int(a*SR),int(b*SR)
     print(f'{a}-{b}: speech {db(speech[i:j]):.1f} dB  music {db(score[i:j]*0.95):.1f} dB  amb {db(amb[i:j]*0.8):.1f}')
+# ---- export stems for the CapCut workfile (same gain as the loudness-normalised master) ----
+if len(sys.argv) > 1 and sys.argv[1] == 'stems':
+    _, fin = wavfile.read(f'{BASE}/audio/mix.wav'); fin = fin.astype(np.float32) / 32768
+    pre = np.clip(mix, -1, 1)
+    g = np.sqrt((fin ** 2).mean()) / np.sqrt((pre ** 2).mean())
+    _, raw_score = wavfile.read(f'{BASE}/audio/score.wav'); raw_score = raw_score.astype(np.float32)[:N] / 32768
+    for name, x in [('2_Dialogue_Minister', speech), ('3_Music_ducked', score * 0.95), ('4_Music_no-ducking', raw_score * 0.95 * np.sqrt((score**2).mean()/((raw_score*duck[:,None])**2).mean())),
+                    ('5_Ambience_crowd', amb * 0.8), ('6_SFX_whooshes', sfx)]:
+        y = np.clip(x * g, -1, 1)
+        wavfile.write(f'{BASE}/capcut/audio/{name}.wav', SR, (y * 32767).astype(np.int16))
+    print('stems gain', g)
